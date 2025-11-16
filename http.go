@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"micro-blog/views"
+	"main/views"
 	"net/http"
 	"strconv"
 
