@@ -1,32 +1,62 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"fmt"
-	"net/http"
-	"time"
+
+	"github.com/kelseyhightower/envconfig"
+	_ "github.com/lib/pq"
 )
 
+type config struct {
+	Port            int    `envconfig:"PORT" required:"true"`
+	DatabaseURL     string `envconfig:"DATABASE_URL" required:"true"`
+	PubSubProjectID string `envconfig:"PUBSUB_PROJECT_ID" required:"true"`
+}
+
 func main() {
-	http.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/event-stream")
-		w.WriteHeader(http.StatusOK)
+	var cfg config
+	err := envconfig.Process("", &cfg)
+	if err != nil {
+		panic(err)
+	}
 
-		for {
-			select {
-			case <-r.Context().Done():
-				return
-			default:
-			}
+	db, err := sql.Open("postgres", cfg.DatabaseURL)
+	if err != nil {
+		panic(err)
+	}
 
-			fmt.Fprintf(w, "data: ping\n\n")
+	err = MigrateDB(db)
+	if err != nil {
+		panic(err)
+	}
 
-			if f, ok := w.(http.Flusher); ok {
-				f.Flush()
-			}
+	repo := NewRepository(db)
 
-			time.Sleep(10 * time.Second)
+	routers, err := NewRouters(cfg, repo)
+	if err != nil {
+		panic(err)
+	}
+
+	go func() {
+		err := routers.EventsRouter.Run(context.Background())
+		if err != nil {
+			panic(err)
 		}
-	})
+	}()
 
-	http.ListenAndServe(":8080", nil)
+	go func() {
+		err := routers.SSERouter.Run(context.Background())
+		if err != nil {
+			panic(err)
+		}
+	}()
+
+	handler := NewHandler(repo, routers.EventBus, routers.SSERouter)
+
+	err = handler.Start(fmt.Sprintf(":%d", cfg.Port))
+	if err != nil {
+		panic(err)
+	}
 }
