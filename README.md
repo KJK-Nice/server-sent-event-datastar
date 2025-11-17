@@ -1,6 +1,6 @@
 # Server-Sent Events with Watermill and Datastar
 
-This example demonstrates how to implement real-time updates in a web application using Server-Sent Events (SSE) with [Watermill](https://watermill.io/) and [Datastar](https://datastar-ui.com/). 
+This example demonstrates how to implement real-time updates in a web application using Server-Sent Events (SSE) with [Watermill](https://watermill.io/) and [Datastar](https://data-star.dev/). 
 
 This project is adapted from the original [Watermill SSE example](https://github.com/ThreeDotsLabs/watermill/blob/57df62163289e02aef999279f80301f8756a8d57/_examples/real-world-examples/server-sent-events) that used htmx, replacing htmx with Datastar for frontend reactivity.
 
@@ -135,7 +135,7 @@ This format allows Datastar to patch the DOM efficiently.
 
 - [Watermill Documentation](https://watermill.io/docs/getting-started/)
 - [Watermill SSE Example (Original)](https://github.com/ThreeDotsLabs/watermill/blob/57df62163289e02aef999279f80301f8756a8d57/_examples/real-world-examples/server-sent-events)
-- [Datastar Documentation](https://datastar-ui.com/docs)
+- [Datastar Documentation](https://data-star.dev/docs)
 - [templ Documentation](https://templ.guide/)
 
 ## License
